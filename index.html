@@ -193,6 +193,24 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
 .an-bar-bg{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
 .an-bar-fill{height:100%;border-radius:3px}
 .an-avg{font-size:10px;color:var(--dim);margin-top:3px;padding-left:30px}
+.an-yearnav{display:none;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
+.an-year-label{font-family:'DM Mono',monospace;font-size:15px;font-weight:700;min-width:80px;text-align:center}
+.an-legend{font-size:10px;color:var(--dim);display:flex;align-items:center}
+.an-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin:0 3px 0 10px}
+.an-legend i.inc{background:var(--blue)}.an-legend i.exp{background:var(--red)}
+.an-mchart{display:flex;gap:3px;margin-bottom:12px}
+.an-mcol{flex:1;display:flex;flex-direction:column;align-items:center}
+.an-mbars{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:1px}
+.an-mbar{flex:1;max-width:10px;border-radius:2px 2px 0 0}
+.an-mbar.inc{background:var(--blue)}.an-mbar.exp{background:var(--red)}
+.an-mlbl{font-size:9px;color:var(--dim);margin-top:4px}
+.an-mrow{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:4px;font-family:'DM Mono',monospace;font-size:11px;padding:5px 0;border-top:1px solid var(--border);text-align:right}
+.an-mrow .m{text-align:left;color:var(--dim)}
+.an-mrow .i{color:var(--blue)}.an-mrow .e{color:var(--red)}
+.an-mrow .n.pos{color:var(--accent)}.an-mrow .n.neg{color:var(--red)}
+.an-mrow.empty{opacity:.4}
+.an-mrow.head{font-family:'Noto Serif JP',serif;font-size:10px;border-top:none}
+.an-mrow.head span{color:var(--dim)}
 
 /* BACKUP */
 .backup-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px}
@@ -264,9 +282,16 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
   <div class="page" id="page-analytics">
     <div class="an-toggle" id="anMode">
       <button class="an-pill active" data-m="period" onclick="setAnalyticsMode('period')">この期間</button>
+      <button class="an-pill" data-m="year" onclick="setAnalyticsMode('year')">年間</button>
       <button class="an-pill" data-m="all" onclick="setAnalyticsMode('all')">全期間</button>
     </div>
+    <div class="an-yearnav" id="anYearNav">
+      <button class="nav-btn" onclick="changeAnalyticsYear(-1)">‹</button>
+      <div class="an-year-label" id="anYearLabel">--</div>
+      <button class="nav-btn" onclick="changeAnalyticsYear(1)">›</button>
+    </div>
     <div id="anSummary"></div>
+    <div id="anMonthly"></div>
     <div class="chart-card" style="margin-top:12px">
       <div class="an-head">
         <div class="sec-title" style="margin:0">内訳</div>
@@ -292,7 +317,7 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
         読み込み：書き出したJSONファイルを選択するとデータを復元します（現在のデータは上書きされます）。
       </div>
       <div class="backup-stamp" id="backupStamp"></div>
-      <div class="backup-stamp" style="margin-top:10px">アプリの版：2026-12-07 交際費・推し活</div>
+      <div class="backup-stamp" style="margin-top:10px">アプリの版：2026-12-07 年間分析</div>
     </div>
   </div>
 </div>
@@ -788,7 +813,7 @@ function showPage(name){
   document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById(`page-${name}`).classList.add('active');
   document.getElementById(`nav-${name}`).classList.add('active');
-  document.getElementById('periodNav').style.display=(name==='bank'||(name==='analytics'&&analyticsMode==='all'))?'none':'flex';
+  document.getElementById('periodNav').style.display=(name==='bank'||(name==='analytics'&&analyticsMode!=='period'))?'none':'flex';
   if(name==='bank'){renderBankTabs();renderBank()}
   if(name==='kakeibo')renderKakeibo();
   if(name==='analytics')renderAnalytics();
@@ -799,12 +824,36 @@ function changePeriod(delta){periodOffset+=delta;selectedDate=null;renderKakeibo
 // ── ANALYTICS ──
 let analyticsMode='period';
 let analyticsType='expense';
+let analyticsYear=new Date().getFullYear();
 function setAnalyticsMode(m){
   analyticsMode=m;
-  document.getElementById('periodNav').style.display=m==='all'?'none':'flex';
+  document.getElementById('periodNav').style.display=m==='period'?'flex':'none';
   renderAnalytics();
 }
+function changeAnalyticsYear(d){analyticsYear+=d;renderAnalytics()}
 function setAnalyticsType(t){analyticsType=t;renderAnalytics()}
+function buildMonthly(txs){
+  const inc=Array(12).fill(0);
+  const exp=Array(12).fill(0);
+  txs.forEach(t=>{
+    const m=parseInt(t.date.slice(5,7),10)-1;
+    if(m>=0&&m<12){if(t.type==='income')inc[m]+=t.amount;else exp[m]+=t.amount}
+  });
+  const max=Math.max(1,...inc,...exp);
+  const h=v=>v>0?Math.max(2,Math.round(v/max*100)):0;
+  const cols=inc.map((_,i)=>`<div class="an-mcol"><div class="an-mbars"><div class="an-mbar inc" style="height:${h(inc[i])}%"></div><div class="an-mbar exp" style="height:${h(exp[i])}%"></div></div><div class="an-mlbl">${i+1}</div></div>`).join('');
+  const rows=inc.map((_,i)=>{
+    const n=inc[i]-exp[i];
+    const empty=inc[i]===0&&exp[i]===0;
+    return `<div class="an-mrow${empty?' empty':''}"><span class="m">${i+1}月</span><span class="i">${inc[i]?fm(inc[i]):'—'}</span><span class="e">${exp[i]?fm(exp[i]):'—'}</span><span class="n ${n>=0?'pos':'neg'}">${empty?'—':(n>0?'+':'')+fm(n)}</span></div>`;
+  }).join('');
+  return `<div class="chart-card" style="margin-top:12px">
+    <div class="an-head"><div class="sec-title" style="margin:0">月別の収支</div><div class="an-legend"><i class="inc"></i>収入<i class="exp"></i>支出</div></div>
+    <div class="an-mchart">${cols}</div>
+    <div class="an-mrow head"><span class="m"></span><span class="i">収入</span><span class="e">支出</span><span class="n">収支</span></div>
+    ${rows}
+  </div>`;
+}
 function renderAnalytics(){
   const all=getTxs();
   const now=new Date();
@@ -824,6 +873,19 @@ function renderAnalytics(){
     if(elapsed>=60)rangeNote='2か月で割った平均';
     else if(elapsed<=30)rangeNote='1か月で割った平均';
     else rangeNote=`約${months.toFixed(1)}か月（経過${elapsed}日）で割った平均`;
+  }else if(analyticsMode==='year'){
+    const yr=analyticsYear;
+    document.getElementById('anYearLabel').textContent=`${yr}年`;
+    txs=all.filter(t=>t.date.slice(0,4)===String(yr));
+    const base='暦の1〜12月で集計（25日区切りではありません）。';
+    if(yr<now.getFullYear()){
+      months=12;
+      rangeNote=base+'12か月で割った平均';
+    }else{
+      const elapsed=Math.max(1,Math.round((todayMid-new Date(yr,0,1))/86400000)+1);
+      months=Math.max(1,Math.min(12,elapsed/30));
+      rangeNote=base+`1/1から今日まで約${months.toFixed(1)}か月で割った平均`;
+    }
   }else{
     if(txs.length){
       const dates=txs.map(t=>t.date).sort();
@@ -851,6 +913,8 @@ function renderAnalytics(){
     <div class="an-note">${rangeNote}</div>`;
   document.querySelectorAll('#anMode .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.m===analyticsMode));
   document.querySelectorAll('#anType .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.t===analyticsType));
+  document.getElementById('anYearNav').style.display=analyticsMode==='year'?'flex':'none';
+  document.getElementById('anMonthly').innerHTML=analyticsMode==='year'?buildMonthly(txs):'';
   const list=txs.filter(t=>t.type===analyticsType);
   const sums={};
   list.forEach(t=>{sums[t.cat]=(sums[t.cat]||0)+t.amount});
