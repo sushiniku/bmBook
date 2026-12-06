@@ -169,6 +169,31 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
 .bnav-icon{font-size:20px}.bnav-label{font-size:9px;margin-top:1px;font-family:'Noto Serif JP',serif}
 .empty{text-align:center;padding:28px;color:var(--dim);font-size:12px}
 
+/* ANALYTICS */
+.an-toggle{display:flex;gap:6px;margin-bottom:10px}
+.an-pill{flex:1;padding:8px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--dim);font-size:12px;font-weight:700;font-family:'Noto Serif JP',serif;cursor:pointer}
+.an-pill.active{border-color:var(--accent);background:var(--al);color:var(--accent)}
+.an-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.an-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.an-card.full{grid-column:1/-1}
+.an-label{font-size:10px;color:var(--dim);margin-bottom:3px}
+.an-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500}
+.an-val.inc{color:var(--blue)}.an-val.exp{color:var(--red)}.an-val.bal{color:var(--accent)}.an-val.neg{color:var(--red)}
+.an-note{font-size:10px;color:var(--dim);margin:6px 2px 0}
+.an-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.an-sub{display:flex;gap:4px}
+.an-sub .an-pill{flex:none;padding:4px 14px;font-size:11px}
+.an-row{margin-bottom:12px}
+.an-row-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.an-ico{width:22px;height:22px;color:var(--accent);flex-shrink:0;display:flex}
+.an-ico svg{width:100%;height:100%}
+.an-name{flex:1;font-size:13px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-amt{font-family:'DM Mono',monospace;font-size:13px}
+.an-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);min-width:46px;text-align:right}
+.an-bar-bg{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.an-bar-fill{height:100%;border-radius:3px}
+.an-avg{font-size:10px;color:var(--dim);margin-top:3px;padding-left:30px}
+
 /* BACKUP */
 .backup-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px}
 .backup-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -236,6 +261,24 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
     </div>
   </div>
 
+  <div class="page" id="page-analytics">
+    <div class="an-toggle" id="anMode">
+      <button class="an-pill active" data-m="period" onclick="setAnalyticsMode('period')">この期間</button>
+      <button class="an-pill" data-m="all" onclick="setAnalyticsMode('all')">全期間</button>
+    </div>
+    <div id="anSummary"></div>
+    <div class="chart-card" style="margin-top:12px">
+      <div class="an-head">
+        <div class="sec-title" style="margin:0">内訳</div>
+        <div class="an-sub" id="anType">
+          <button class="an-pill active" data-t="expense" onclick="setAnalyticsType('expense')">支出</button>
+          <button class="an-pill" data-t="income" onclick="setAnalyticsType('income')">収入</button>
+        </div>
+      </div>
+      <div id="anBreakdown"></div>
+    </div>
+  </div>
+
   <div class="page" id="page-backup">
     <div class="backup-card">
       <div class="sec-title">データのバックアップ</div>
@@ -249,6 +292,7 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
         読み込み：書き出したJSONファイルを選択するとデータを復元します（現在のデータは上書きされます）。
       </div>
       <div class="backup-stamp" id="backupStamp"></div>
+      <div class="backup-stamp" style="margin-top:10px">アプリの版：2026-12-07 交際費・推し活</div>
     </div>
   </div>
 </div>
@@ -259,6 +303,9 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
   </button>
   <button class="bnav-btn" id="nav-bank" onclick="showPage('bank')">
     <div class="bnav-icon" style="display:flex;justify-content:center"><span style="width:22px;height:22px;display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor"><polygon points="256,0 23.875,100.719 23.875,136.859 256,136.859 488.141,136.859 488.141,100.719"/><rect x="7.281" y="449.813" width="497.438" height="62.188"/><rect x="48.734" y="170.016" width="66.328" height="244.578"/><rect x="164.813" y="170.016" width="66.313" height="244.578"/><rect x="280.875" y="170.016" width="66.328" height="244.578"/><rect x="396.938" y="170.016" width="66.328" height="244.578"/></svg></span></div><div class="bnav-label">口座残高</div>
+  </button>
+  <button class="bnav-btn" id="nav-analytics" onclick="showPage('analytics')">
+    <div class="bnav-icon" style="display:flex;justify-content:center"><span style="width:22px;height:22px;display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor"><path d="M216,296 L216,80 A216,216 0 1 0 432,296 Z"/><path d="M248,264 L248,48 A216,216 0 0 1 464,264 Z"/></svg></span></div><div class="bnav-label">分析</div>
   </button>
   <button class="bnav-btn" id="nav-backup" onclick="showPage('backup')">
     <div class="bnav-icon" style="display:flex;justify-content:center"><span style="width:22px;height:22px;display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor"><path d="M502.395,106.098L396.296,0h-15.162v121.49H130.866V0H60.271C26.987,0,0,26.987,0,60.271v391.458C0,485.013,26.987,512,60.271,512h391.458C485.014,512,485.013,512,512,451.729V129.286C512,120.591,508.542,112.256,502.395,106.098z M120.811,446.532H63.029v-55.122h57.782V446.532z"/><rect x="282.012" width="68.027" height="94.015"/></svg></span></div><div class="bnav-label">バックアップ</div>
@@ -320,7 +367,8 @@ const ICONS = {
   beauty:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/><path d="M12 6v6l4 2"/></svg>`,
   transit:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 2M16 19l2 2"/><circle cx="8.5" cy="15" r=".5" fill="currentColor"/><circle cx="15.5" cy="15" r=".5" fill="currentColor"/></svg>`,
   book:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-  goods:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  social:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  goods:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   medical:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
   other:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2.5"/></svg>`,
   // 収入カテゴリ
@@ -338,9 +386,10 @@ const DEFAULT_CATS_EXP = [
   {id:'daily',   label:'日用品'},
   {id:'clothes', label:'衣服'},
   {id:'beauty',  label:'美容'},
+  {id:'social',  label:'交際費'},
   {id:'transit', label:'交通費'},
   {id:'book',    label:'書籍代'},
-  {id:'goods',   label:'グッズ'},
+  {id:'goods',   label:'推し活'},
   {id:'medical', label:'医療費'},
   {id:'other',   label:'その他'},
 ];
@@ -384,6 +433,9 @@ function getPeriod(off){
   // 今日が25日以降なら今月25日スタート、それ以前なら前月25日スタート
   const d=today.getDate();
   if(d<25){m-=1;if(m<0){m=11;y-=1}}
+  // 区切りを固定する：開始は 2/25・4/25・6/25・8/25・10/25・12/25 のどれか
+  // （0始まりで奇数の月）。直近の25日が偶数月ならその1つ前の25日が今期の開始
+  if(m%2===0){m-=1;if(m<0){m=11;y-=1}}
   // currentPeriodの開始は y年m月25日
   // offsetを適用（2ヶ月ずつ）
   let sm=m+off*2; let sy=y;
@@ -736,12 +788,93 @@ function showPage(name){
   document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById(`page-${name}`).classList.add('active');
   document.getElementById(`nav-${name}`).classList.add('active');
-  document.getElementById('periodNav').style.display=name==='bank'?'none':'flex';
+  document.getElementById('periodNav').style.display=(name==='bank'||(name==='analytics'&&analyticsMode==='all'))?'none':'flex';
   if(name==='bank'){renderBankTabs();renderBank()}
   if(name==='kakeibo')renderKakeibo();
+  if(name==='analytics')renderAnalytics();
   if(name==='backup'){document.getElementById('backupStamp').textContent=''}
 }
-function changePeriod(delta){periodOffset+=delta;selectedDate=null;renderKakeibo()}
+function changePeriod(delta){periodOffset+=delta;selectedDate=null;renderKakeibo();if(document.getElementById('page-analytics').classList.contains('active'))renderAnalytics()}
+
+// ── ANALYTICS ──
+let analyticsMode='period';
+let analyticsType='expense';
+function setAnalyticsMode(m){
+  analyticsMode=m;
+  document.getElementById('periodNav').style.display=m==='all'?'none':'flex';
+  renderAnalytics();
+}
+function setAnalyticsType(t){analyticsType=t;renderAnalytics()}
+function renderAnalytics(){
+  const all=getTxs();
+  const now=new Date();
+  const todayMid=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let txs=all;
+  let months=1;
+  let rangeNote='';
+  if(analyticsMode==='period'){
+    const {start,end}=getPeriod(periodOffset);
+    const lbl=d=>`${d.getMonth()+1}/${d.getDate()}`;
+    const yl=start.getFullYear()===end.getFullYear()?`${start.getFullYear()} `:'';
+    document.getElementById('periodLabel').textContent=`${yl}${lbl(start)}〜${lbl(end)}`;
+    txs=all.filter(t=>t.date>=fd(start)&&t.date<=fd(end));
+    const endMs=Math.min(todayMid.getTime(),end.getTime());
+    const elapsed=Math.round((endMs-start.getTime())/86400000)+1;
+    months=Math.min(2,Math.max(1,elapsed/30));
+    if(elapsed>=60)rangeNote='2か月で割った平均';
+    else if(elapsed<=30)rangeNote='1か月で割った平均';
+    else rangeNote=`約${months.toFixed(1)}か月（経過${elapsed}日）で割った平均`;
+  }else{
+    if(txs.length){
+      const dates=txs.map(t=>t.date).sort();
+      const first=new Date(dates[0]+'T00:00:00');
+      const last=new Date(dates[dates.length-1]+'T00:00:00');
+      const endD=last>todayMid?last:todayMid;
+      const days=Math.round((endD-first)/86400000)+1;
+      months=Math.max(1,days/30);
+    }
+    rangeNote=`最初の記録から今日まで（約${months.toFixed(1)}か月）で割った平均`;
+  }
+  const inc=txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const exp=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const avgInc=inc/months;
+  const avgExp=exp/months;
+  const avgNet=avgInc-avgExp;
+  document.getElementById('anSummary').innerHTML=`
+    <div class="an-grid">
+      <div class="an-card"><div class="an-label">収入合計</div><div class="an-val inc">${fm(inc)}</div></div>
+      <div class="an-card"><div class="an-label">支出合計</div><div class="an-val exp">${fm(exp)}</div></div>
+      <div class="an-card"><div class="an-label">月平均 収入</div><div class="an-val inc">${fm(avgInc)}</div></div>
+      <div class="an-card"><div class="an-label">月平均 支出</div><div class="an-val exp">${fm(avgExp)}</div></div>
+      <div class="an-card full"><div class="an-label">月平均の収支</div><div class="an-val ${avgNet>=0?'bal':'neg'}">${avgNet>0?'+':''}${fm(avgNet)}</div></div>
+    </div>
+    <div class="an-note">${rangeNote}</div>`;
+  document.querySelectorAll('#anMode .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.m===analyticsMode));
+  document.querySelectorAll('#anType .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.t===analyticsType));
+  const list=txs.filter(t=>t.type===analyticsType);
+  const sums={};
+  list.forEach(t=>{sums[t.cat]=(sums[t.cat]||0)+t.amount});
+  const rows=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+  const total=rows.reduce((s,r)=>s+r[1],0);
+  const el=document.getElementById('anBreakdown');
+  if(!rows.length){el.innerHTML='<div class="empty">データがありません</div>';return}
+  const max=rows[0][1];
+  const color=analyticsType==='income'?'var(--blue)':'var(--accent)';
+  el.innerHTML=rows.map(([cat,amt])=>{
+    const pct=total>0?amt/total*100:0;
+    const w=max>0?amt/max*100:0;
+    return `<div class="an-row">
+      <div class="an-row-top">
+        <span class="an-ico">${getCatIcon(cat)}</span>
+        <span class="an-name">${esc(getCatLabel(cat,analyticsType)||'その他')}</span>
+        <span class="an-amt">${fm(amt)}</span>
+        <span class="an-pct">${pct.toFixed(1)}%</span>
+      </div>
+      <div class="an-bar-bg"><div class="an-bar-fill" style="width:${w}%;background:${color}"></div></div>
+      <div class="an-avg">月平均 ${fm(amt/months)}</div>
+    </div>`;
+  }).join('');
+}
 
 // ── BACKUP ──
 function exportData(){
