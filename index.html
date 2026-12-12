@@ -186,6 +186,32 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
 .an-name{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an-amt{font-family:'DM Mono',monospace;font-size:12px}
 .an-pct{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--accent);min-width:52px;text-align:right}
+.an-row{cursor:pointer}
+.an-row:active{background:var(--surface2)}
+.an-chev{color:var(--dim);font-size:18px;line-height:1;margin-left:-4px}
+.an-back{display:block;background:none;border:none;color:var(--accent);font-size:13px;font-weight:700;font-family:'Noto Serif JP',serif;cursor:pointer;padding:0 0 10px}
+.an-dhead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.an-dhead .an-name{font-size:15px}
+.an-dsum{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;text-align:right}
+.an-dcount{font-size:10px;color:var(--dim);text-align:right;margin-top:2px}
+.an-trow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border);cursor:pointer}
+.an-trow:active{background:var(--surface2)}
+.an-dhead + .an-trow{border-top:none}
+.an-trow .d{font-family:'DM Mono',monospace;font-size:12px;color:var(--dim);white-space:nowrap}
+.an-trow .memo{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-trow .memo.none{color:var(--dim)}
+.an-trow .amt{font-family:'DM Mono',monospace;font-size:13px}
+.an-trow .amt.exp{color:var(--red)}.an-trow .amt.inc{color:var(--blue)}
+.an-bizrow{display:flex;justify-content:flex-end;margin-bottom:10px}
+.an-chip{flex:none;padding:5px 14px;font-size:11px}
+.biz-badge{display:inline-block;font-size:9px;font-weight:700;color:var(--accent);background:var(--al);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle;white-space:nowrap;font-family:'Noto Serif JP',serif}
+.biz-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;margin-bottom:11px;cursor:pointer}
+.biz-row .t{font-size:13px;font-weight:700}
+.biz-row small{display:block;font-size:10px;color:var(--dim);font-weight:400;margin-top:2px}
+.sw{-webkit-appearance:none;appearance:none;width:44px;height:26px;border-radius:13px;background:var(--border);position:relative;outline:none;flex-shrink:0;transition:background .2s;border:none;padding:0;margin:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw:checked{background:var(--accent)}
+.sw:checked::after{left:21px}
 
 /* BACKUP */
 .backup-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px}
@@ -265,6 +291,7 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
       <div class="an-year-label" id="anYearLabel">--</div>
       <button class="nav-btn" onclick="changeAnalyticsYear(1)">›</button>
     </div>
+    <div class="an-bizrow"><button class="an-pill an-chip" id="anBiz" onclick="toggleAnBiz()">同人活動だけ</button></div>
     <div class="chart-card">
       <div class="an-sub" id="anType">
         <button class="an-pill active" data-t="expense" onclick="setAnalyticsType('expense')">支出</button>
@@ -287,7 +314,7 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
         読み込み：書き出したJSONファイルを選択するとデータを復元します（現在のデータは上書きされます）。
       </div>
       <div class="backup-stamp" id="backupStamp"></div>
-      <div class="backup-stamp" style="margin-top:10px">アプリの版：2026-12-07 分析を円グラフに</div>
+      <div class="backup-stamp" style="margin-top:10px">アプリの版：2026-12-07 同人活動スイッチ</div>
     </div>
   </div>
 </div>
@@ -330,6 +357,10 @@ body{font-family:'Noto Serif JP',serif;background:var(--bg);color:var(--text);mi
       <div class="field-label">メモ (任意)</div>
       <input class="input-field" type="text" id="txMemo" placeholder="備考…">
     </div>
+    <label class="biz-row">
+      <span class="t">同人活動<small>同人活動の経費・売上ならオン</small></span>
+      <input type="checkbox" class="sw" id="txBiz">
+    </label>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
       <button class="btn-ok" onclick="saveTx()">保存</button>
@@ -363,6 +394,9 @@ const ICONS = {
   transit:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 2M16 19l2 2"/><circle cx="8.5" cy="15" r=".5" fill="currentColor"/><circle cx="15.5" cy="15" r=".5" fill="currentColor"/></svg>`,
   book:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
   social:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  print:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+  eventgear:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  eventfee: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   goods:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   medical:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
   other:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2.5"/></svg>`,
@@ -383,8 +417,11 @@ const DEFAULT_CATS_EXP = [
   {id:'beauty',  label:'美容'},
   {id:'social',  label:'交際費'},
   {id:'transit', label:'交通費'},
-  {id:'book',    label:'書籍代'},
+  {id:'book',    label:'書籍・ゲーム'},
   {id:'goods',   label:'推し活'},
+  {id:'print',   label:'印刷費'},
+  {id:'eventgear',label:'イベント備品'},
+  {id:'eventfee',label:'イベント参加費'},
   {id:'medical', label:'医療費'},
   {id:'other',   label:'その他'},
 ];
@@ -396,6 +433,7 @@ const DEFAULT_CATS_INC = [
   {id:'invest',   label:'投資'},
   {id:'other',    label:'その他'},
 ];
+const BIZ_DEFAULT=['print','eventgear','eventfee'];
 const DEFAULT_BANKS = ['楽天銀行','三菱UFJ'];
 
 // ── STATE ──
@@ -540,7 +578,7 @@ function renderDayDetail(ds,ptxs){
     <div class="tx-item" onclick="openModal('${t.id}')" style="cursor:pointer">
       <div class="tx-icon ${t.type==='income'?'inc':'exp'}" style="color:var(--accent)">${getCatIcon(t.cat)}</div>
       <div class="tx-body">
-        <div class="tx-cat">${esc(getCatLabel(t.cat,t.type))}</div>
+        <div class="tx-cat">${esc(getCatLabel(t.cat,t.type))}${t.biz?'<span class="biz-badge">同人</span>':''}</div>
         ${t.memo?`<div class="tx-memo">${esc(t.memo)}</div>`:''}
       </div>
       <div class="tx-amt ${t.type==='income'?'inc':'exp'}">${t.type==='income'?'+':'-'}${fm(t.amount)}</div>
@@ -694,6 +732,7 @@ function openModal(id,defaultDate){
   selectedCat=tx?tx.cat:'food';
   document.getElementById('modalTitle').textContent=tx?'取引を編集':'取引を追加';
   document.getElementById('txMemo').value=tx?(tx.memo||''):'';
+  document.getElementById('txBiz').checked=!!(tx&&tx.biz);
   const initAmt=tx?tx.amount:null;document.getElementById('txAmount').value=initAmt?Number(initAmt).toLocaleString('ja-JP'):'';
   document.getElementById('txDate').value=tx?tx.date:modalDate;
   document.getElementById('newCatName').value='';document.getElementById('addCatPanel').classList.remove('open');
@@ -723,6 +762,7 @@ function renderCatGrid(){
 }
 function selCat(id){
   selectedCat=id;
+  if(BIZ_DEFAULT.includes(id))document.getElementById('txBiz').checked=true;
   // カスタムカテゴリのデフォルト金額があればセット
   const custom=getCustomCats(modalType);
   const cat=custom.find(c=>c.id===id);
@@ -761,13 +801,15 @@ function saveTx(){
   const amount=parseFloat(document.getElementById('txAmount').value.replace(/,/g,''));
   const date=document.getElementById('txDate').value;
   const memo=document.getElementById('txMemo').value.trim();
+  const biz=document.getElementById('txBiz').checked;
   if(!selectedCat){alert('カテゴリを選んでください');return}
   if(isNaN(amount)||amount<=0){alert('正しい金額を入力してください');return}
   if(!date){alert('日付を入力してください');return}
   const txs=getTxs();
-  if(editId){const i=txs.findIndex(t=>t.id===editId);if(i>-1)txs[i]={...txs[i],type:modalType,cat:selectedCat,amount,date,memo}}
-  else{txs.push({id:Date.now().toString(),type:modalType,cat:selectedCat,amount,date,memo})}
+  if(editId){const i=txs.findIndex(t=>t.id===editId);if(i>-1)txs[i]={...txs[i],type:modalType,cat:selectedCat,amount,date,memo,biz}}
+  else{txs.push({id:Date.now().toString(),type:modalType,cat:selectedCat,amount,date,memo,biz})}
   saveTxs(txs);selectedDate=date;closeModal();renderKakeibo();
+  if(document.getElementById('page-analytics').classList.contains('active'))renderAnalytics();
   setTimeout(()=>document.getElementById('dayDetail')?.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
 }
 
@@ -786,7 +828,7 @@ function showPage(name){
   document.getElementById('periodNav').style.display=(name==='bank'||(name==='analytics'&&analyticsMode!=='period'))?'none':'flex';
   if(name==='bank'){renderBankTabs();renderBank()}
   if(name==='kakeibo')renderKakeibo();
-  if(name==='analytics')renderAnalytics();
+  if(name==='analytics'){analyticsCat=null;renderAnalytics()}
   if(name==='backup'){document.getElementById('backupStamp').textContent=''}
 }
 function changePeriod(delta){periodOffset+=delta;selectedDate=null;renderKakeibo();if(document.getElementById('page-analytics').classList.contains('active'))renderAnalytics()}
@@ -794,6 +836,9 @@ function changePeriod(delta){periodOffset+=delta;selectedDate=null;renderKakeibo
 // ── ANALYTICS ──
 let analyticsMode='period';
 let analyticsType='expense';
+let analyticsCat=null;
+let analyticsBiz=false;
+function toggleAnBiz(){analyticsBiz=!analyticsBiz;renderAnalytics()}
 let analyticsYear=new Date().getFullYear();
 function setAnalyticsMode(m){
   analyticsMode=m;
@@ -803,6 +848,28 @@ function setAnalyticsMode(m){
 function changeAnalyticsYear(d){analyticsYear+=d;renderAnalytics()}
 function setAnalyticsType(t){analyticsType=t;renderAnalytics()}
 const AN_COLORS=['#c17f3a','#3a6fc1','#c94040','#3a9c5a','#8a5fb8','#d9a441','#2a9aa8','#d46a9a','#7a8a3a','#8c8279','#a0522d','#4a5fa8'];
+function openAnCat(id){analyticsCat=id;renderAnalytics();window.scrollTo(0,0)}
+function closeAnCat(){analyticsCat=null;renderAnalytics()}
+function renderAnCat(txs){
+  const el=document.getElementById('anBreakdown');
+  const type=analyticsType;
+  const id=analyticsCat;
+  const list=txs.filter(t=>t.type===type&&t.cat===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const total=list.reduce((s,t)=>s+t.amount,0);
+  const head=`<button class="an-back" onclick="closeAnCat()">‹ 一覧にもどる</button>
+    <div class="an-dhead">
+      <span class="an-ico" style="color:var(--accent)">${getCatIcon(id)}</span>
+      <span class="an-name">${esc(getCatLabel(id,type)||'その他')}</span>
+      <div><div class="an-dsum">${fm(total)}</div><div class="an-dcount">${list.length}件</div></div>
+    </div>`;
+  if(!list.length){el.innerHTML=head+'<div class="empty">この範囲に記録はありません</div>';return}
+  const showYear=analyticsMode==='all';
+  el.innerHTML=head+list.map(t=>{
+    const [y,m,d]=t.date.split('-');
+    const ds=showYear?`${y}/${+m}/${+d}`:`${+m}/${+d}`;
+    return `<div class="an-trow" onclick="openModal('${t.id}')"><span class="d">${ds}</span>${t.biz?'<span class="biz-badge" style="margin-left:0">同人</span>':''}<span class="memo${t.memo?'':' none'}">${t.memo?esc(t.memo):'メモなし'}</span><span class="amt ${type==='income'?'inc':'exp'}">${fm(t.amount)}</span></div>`;
+  }).join('');
+}
 function donutSvg(rows,total,label){
   const r=70,C=2*Math.PI*r;
   const gap=rows.length>1?1.5:0;
@@ -829,22 +896,27 @@ function renderAnalytics(){
     document.getElementById('anYearLabel').textContent=`${analyticsYear}年`;
     txs=all.filter(t=>t.date.slice(0,4)===String(analyticsYear));
   }
+  if(analyticsBiz)txs=txs.filter(t=>t.biz);
+  document.getElementById('anBiz').classList.toggle('active',analyticsBiz);
   document.getElementById('anYearNav').style.display=analyticsMode==='year'?'flex':'none';
   document.querySelectorAll('#anMode .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.m===analyticsMode));
   document.querySelectorAll('#anType .an-pill').forEach(b=>b.classList.toggle('active',b.dataset.t===analyticsType));
+  document.getElementById('anType').style.display=analyticsCat?'none':'flex';
+  if(analyticsCat){renderAnCat(txs);return}
   const sums={};
   txs.filter(t=>t.type===analyticsType).forEach(t=>{sums[t.cat]=(sums[t.cat]||0)+t.amount});
   const rows=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
   const total=rows.reduce((s,r)=>s+r[1],0);
   const el=document.getElementById('anBreakdown');
-  if(!rows.length||total<=0){el.innerHTML='<div class="empty">データがありません</div>';return}
+  if(!rows.length||total<=0){el.innerHTML=`<div class="empty">${analyticsBiz?'同人活動の記録がありません':'データがありません'}</div>`;return}
   const label=analyticsType==='income'?'収入合計':'支出合計';
   el.innerHTML=donutSvg(rows,total,label)+rows.map(([cat,amt],i)=>`
-    <div class="an-row">
+    <div class="an-row" onclick="openAnCat('${cat}')">
       <span class="an-ico" style="color:${AN_COLORS[i%AN_COLORS.length]}">${getCatIcon(cat)}</span>
       <span class="an-name">${esc(getCatLabel(cat,analyticsType)||'その他')}</span>
       <span class="an-amt">${fm(amt)}</span>
       <span class="an-pct">${(amt/total*100).toFixed(1)}%</span>
+      <span class="an-chev">›</span>
     </div>`).join('');
 }
 
